@@ -73,6 +73,21 @@ section h2{font-size:28px;margin:0 0 4px}
  </section>
 
 <style>
+.set{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.set{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.set figure{margin:0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px;text-align:center}
+.set img{width:100%;height:auto;display:block}
+.set figcaption{font-size:13px;color:var(--soft);line-height:1.35;margin-top:4px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--soft)}
+</style>
+ <section id="preview">
+  <h2>3. 이 조합으로 만들면</h2>
+  <p class="sub" id="setsub">고른 톤과 폰트로 실제 스티커 13종을 미리 보여 드려요.</p>
+  <div id="set"><div class="empty">위에서 톤과 폰트를 하나씩 고르면 여기에 실제 스티커 13종이 나와요.</div></div>
+ </section>
+
+<style>
 .vote{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:28px 0 6px}
 .vote button{background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 30px;font-family:Jua,sans-serif;font-size:22px;min-height:52px}
 .vote button:disabled{opacity:.45;cursor:not-allowed}
@@ -129,11 +144,21 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tone=null,font=null,myVote=null,db=null,uid=null,votes=[];
 const img=(t,f)=>IMGS[t+'_'+f];
+const COPIES=[[1,'성수 한 입'],[2,'성수 왔다!'],[3,'SEONGSU SEOUL 2026'],[4,'いちごケーキ in 聖水'],[5,'성수에서 딸기 한 입!'],[6,'성수 딸기 케이크♥'],[7,'성수는 지금 딸기 시즌!'],[8,'성수 디저트 투어!'],[9,'성수에서 달콤한 하루♡'],[10,'성수, 딸기로 행복!'],[11,'성수 딸기타임!'],[13,'성수 딸기억!'],[15,'성수는 딸기 천국!']];
+let lastSet='';
+function renderSet(){
+ if(!(tone&&font)){if(lastSet){$('set').innerHTML='<div class="empty">위에서 톤과 폰트를 하나씩 고르면 여기에 실제 스티커 13종이 나와요.</div>';lastSet=''}return}
+ const k=tone+font; if(k===lastSet)return; lastSet=k;
+ const tn=TONES.find(o=>o.id===tone).name,fn=FONTS.find(o=>o.id===font).name;
+ $('setsub').textContent=`${tn} × ${fn}로 만든 스티커 ${COPIES.length}종이에요.`;
+ $('set').innerHTML='<div class="set">'+COPIES.map(([n,c])=>`<figure><img src="s/${k}_${String(n).padStart(2,'0')}.webp" alt="${esc(c)}" loading="lazy" width="300" height="300"><figcaption>${esc(c)}</figcaption></figure>`).join('')+'</div>';
+}
 function render(){
  const t=tone||'C1',f=font||'F2';
  $('tones').innerHTML=TONES.map(o=>`<button class="opt" data-t="${o.id}" aria-pressed="${tone===o.id}"><img src="${img(o.id,f)}" alt="" loading="lazy" width="480" height="480"><b>${o.name}</b><small>${o.d}</small></button>`).join('');
  $('fonts').innerHTML=FONTS.map(o=>`<button class="opt" data-f="${o.id}" aria-pressed="${font===o.id}"><img src="${img(t,o.id)}" alt="" loading="lazy" width="480" height="480"><b>${o.name}</b><small>${o.d}</small></button>`).join('');
  $('big').src=img(t,f);
+ renderSet();
  const tn=TONES.find(o=>o.id===tone),fn=FONTS.find(o=>o.id===font);
  $('combo').textContent=tn&&fn?`${tn.name} × ${fn.name}`:tn?`${tn.name} × 폰트를 골라 주세요`:fn?`톤을 골라 주세요 × ${fn.name}`:'톤과 폰트를 골라 주세요';
  const same=myVote&&myVote.tone===tone&&myVote.font===font;
