@@ -126,7 +126,7 @@ footer{color:var(--soft);font-size:13px;padding:30px 0 40px}
   </div>
   <div class="box" style="margin-top:22px"><h3>인기 조합 TOP 3</h3><div class="combos" id="rCombo"><span class="sub">아직 표가 없어요.</span></div></div>
  </section>
- <footer>한 브라우저에서 한 번만 투표할 수 있어요. 이름 등 개인정보는 저장하지 않아요. 결과는 15초마다 새로 고쳐져요.</footer>
+ <footer>한 브라우저에서 한 번만 투표할 수 있어요. 이름 등 개인정보는 저장하지 않아요. 결과는 20초마다 새로 고쳐져요.</footer>
 </main>
 
 <script>
@@ -189,32 +189,39 @@ function results(){
  $('rCombo').innerHTML=top.length?top.map(([k,c])=>{const[t,f]=k.split('_');return `<div class="cb"><img src="${img(t,f)}" alt="" width="124" height="124"><b>${c}표</b>${esc(TONES.find(o=>o.id===t).name)}<br>${esc(FONTS.find(o=>o.id===f).name)}</div>`}).join(''):'<span class="sub">아직 표가 없어요.</span>';
 }
 render();results();
-const NS='egm-sticker-vote-q7k3',API='https://abacus.jasoncameron.dev';
-const KEYS=[...TONES.map(o=>'t-'+o.id),...FONTS.map(o=>'f-'+o.id)];
-let counts={},combos={};
-try{myVote=JSON.parse(localStorage.getItem(NS)||'null')}catch(e){}
+const NS='egm-sticker-vote-q7k3';
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfyIf0jBKpktoK47RhvczTIjBxrS1dkgMX5SHjf9WIyQrMgpg/formResponse',ENTRY='entry.947976477';
+const SHEET='https://docs.google.com/spreadsheets/d/1CeAqWg_xy52F3l0CDfgLdqDouwaeY6KlSSF7eirpqYA/gviz/tq?gid=1165391105&tq='+encodeURIComponent('select B, count(A) group by B');
+const VALID=new Set(TONES.flatMap(t=>FONTS.map(f=>t.id+f.id)));
+try{myVote=JSON.parse(localStorage.getItem(NS+'-gf')||'null')}catch(e){}
 if(myVote){tone=myVote.tone;font=myVote.font}
 db=true;
-async function get(k){try{const r=await fetch(`${API}/get/${NS}/${k}`);if(!r.ok)return 0;const j=await r.json();return j.value|0}catch(e){return 0}}
-async function load(){
- const all=[...KEYS,...TONES.flatMap(t=>FONTS.map(f=>'c-'+t.id+f.id))];
- const vals=await Promise.all(all.map(get));
- all.forEach((k,i)=>counts[k]=vals[i]);
- votes=[];
- TONES.forEach(t=>FONTS.forEach(f=>{const n=counts['c-'+t.id+f.id]||0;for(let i=0;i<n;i++)votes.push({tone:t.id,font:f.id})}));
- results();
+let seq=0;
+function load(){
+ const cb='__gv'+(++seq);
+ const s=document.createElement('script');
+ const done=()=>{try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
+ window[cb]=d=>{try{
+   votes=[];
+   (d.table&&d.table.rows||[]).forEach(r=>{const k=r.c[0]&&r.c[0].v,n=(r.c[1]&&r.c[1].v)|0;if(VALID.has(k))for(let i=0;i<n;i++)votes.push({tone:k.slice(0,2),font:k.slice(2)})});
+   results();
+  }finally{done()}};
+ s.src=SHEET+'&tqx=responseHandler:'+cb;
+ s.onerror=done;
+ document.head.appendChild(s);
 }
-render();results();load();setInterval(load,15000);
+render();results();load();setInterval(load,20000);
 $('msg').textContent=myVote?'이 브라우저에서는 이미 투표했어요. 감사합니다!':'톤과 폰트를 하나씩 골라 주세요.';
-const _render=render;
 $('go').addEventListener('click',async()=>{
  if(myVote||!tone||!font)return;
  $('go').disabled=true;$('msg').textContent='저장하는 중…';
+ const body=new URLSearchParams();body.append(ENTRY,tone+font);
  try{
-  for(const k of ['t-'+tone,'f-'+font,'c-'+tone+font]){const r=await fetch(`${API}/hit/${NS}/${k}`);if(!r.ok)throw 0}
-  myVote={tone,font};try{localStorage.setItem(NS,JSON.stringify(myVote))}catch(e){}
-  $('msg').textContent='투표했어요! 결과에 반영됐어요.';render();load();
- }catch(e){$('msg').textContent='저장하지 못했어요. 잠시 후 다시 눌러 주세요.';$('go').disabled=false}
+  await fetch(FORM,{method:'POST',mode:'no-cors',body});
+  myVote={tone,font};try{localStorage.setItem(NS+'-gf',JSON.stringify(myVote))}catch(e){}
+  votes.push({tone,font});results();
+  $('msg').textContent='투표했어요! 결과에 반영됐어요.';render();setTimeout(load,2500);
+ }catch(e){$('msg').textContent='저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';$('go').disabled=false}
 });
 }
 </script>
