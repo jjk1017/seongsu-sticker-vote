@@ -148,7 +148,7 @@ let tone=null,font=null,myVote=null,db=null,uid=null,votes=[];
 const img=(t,f)=>IMGS[t+'_'+f];
 const DESS=[[1,'성수 맛집 인증!'],[2,'귤 까먹자!'],[3,'체리 픽!'],[4,'샌드위치 한 입 크게!'],[5,'인생 케이크'],[6,'샐러드 한 컵'],[7,'쫀득 찹쌀떡'],[8,'디저트 배는 따로 있지!'],[9,'맛집 도장 꾹!'],[10,'성수 빵지순례'],[11,'탱글탱글 푸딩'],[12,'바삭 쿠키 타임!'],[13,'돌돌 롤케이크'],[14,'슈크림 한가득!'],[15,'커피랑 디저트']];
 const COPIES=[[1,'성수 한 입'],[2,'성수 왔다!'],[3,'SEONGSU SEOUL 2026'],[4,'いちごケーキ in 聖水'],[5,'성수에서 딸기 한 입!'],[6,'성수 딸기 케이크♥'],[7,'성수는 지금 딸기 시즌!'],[8,'성수 디저트 투어!'],[9,'성수에서 달콤한 하루♡'],[10,'성수, 딸기로 행복!'],[11,'성수 딸기타임!'],[13,'성수 딸기억!'],[15,'성수는 딸기 천국!']];
-const ORDER=[...Array(15).keys()].map(i=>'d'+(i+1))+[1,2,3,4,5,6,7,8,9,10,11,13,15].map(n=>'s'+n);
+const ORDER=[...Array(15).keys()].map(i=>'d'+(i+1)).concat([1,2,3,4,5,6,7,8,9,10,11,13,15].map(n=>'s'+n));
 const fig=(k,p,n,c)=>{const i=ORDER.indexOf(p+n),cx=i%7,cy=Math.floor(i/7);return `<figure><div class="sp" role="img" aria-label="${esc(c)}" style="background-image:url(s3/${k}.webp);background-position:${cx/6*100}% ${cy/3*100}%"></div><figcaption>${esc(c)}</figcaption></figure>`};
 let lastSet='';
 function renderSet(){
